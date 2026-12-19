@@ -24,9 +24,9 @@
       <div class="form-group"><label>个人简介</label><textarea v-model="bio" maxlength="200"></textarea></div>
       <p v-if="message" :class="message.includes('成功') ? '' : 'error'">{{ message }}</p>
       <div style="display:flex;gap:12px;margin-top:8px">
+        <button @click="save" class="btn-primary" style="flex:1">保存</button>
         <button @click="logout" class="btn-outline"
                 style="flex:1;color:#868e96;border-color:#dee2e6">退出登录</button>
-        <button @click="save" class="btn-primary" style="flex:2">保存</button>
       </div>
     </div>
   </div>

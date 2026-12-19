@@ -1,40 +1,48 @@
 <template>
   <div class="container">
     <h2 class="page-title">我的活动</h2>
-    <h3 style="margin:20px 0 12px">我报名的</h3>
-    <div v-if="joined.length === 0" class="card">暂无报名的活动</div>
-    <div v-for="a in joined" :key="a.id" class="card">
-      <router-link :to="'/activity/' + a.activities.id" style="font-weight:600">{{ a.activities.title }}</router-link>
-      <p style="font-size:13px;color:#666">{{ formatTime(a.activities.event_time) }} · {{ a.activities.location }}</p>
+    <div class="tabs">
+      <button :class="['tab', { active: activeTab === 'joined' }]" @click="switchTab('joined')">我参加的（{{ joined.length }}）</button>
+      <button :class="['tab', { active: activeTab === 'created' }]" @click="switchTab('created')">我创建的（{{ created.length }}）</button>
     </div>
 
-    <h3 style="margin:30px 0 12px">我发起的</h3>
-    <div v-if="created.length === 0" class="card">暂无发起的活动</div>
-    <div v-for="a in created" :key="a.id" class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <div>
-          <router-link :to="'/activity/' + a.id" style="font-weight:600">{{ a.title }}</router-link>
-          <p style="font-size:13px;color:#666">{{ a.current_people }} / {{ a.max_people }} 人 · {{ formatTime(a.event_time) }}</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-shrink:0">
-          <button v-if="!isStarted(a.event_time)" @click="openEdit(a)" class="btn-outline" style="font-size:12px;padding:5px 12px">编辑</button>
-          <button v-if="!isStarted(a.event_time)" @click="cancelActivity(a)" class="btn-outline" style="font-size:12px;padding:5px 12px">取消活动</button>
-          <span v-else style="color:#999;font-size:12px">已开始，不可操作</span>
-        </div>
-      </div>
-
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee">
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px">报名成员：</div>
-        <div v-if="memberMap[a.id]?.length" style="display:flex;flex-wrap:wrap;gap:8px">
-          <span v-for="m in memberMap[a.id]" :key="m.id" class="tag"
-                style="background:#f1f3f5;color:#495057;display:inline-flex;align-items:center;gap:6px">
-            {{ m.profiles?.nickname || m.user_id?.slice(0,8) }}
-            <button @click="removeMember(a, m)" style="border:none;background:none;color:#e03131;cursor:pointer;font-size:12px;padding:0">×</button>
-          </span>
-        </div>
-        <div v-else style="font-size:12px;color:#999">暂无报名成员</div>
+    <div v-if="activeTab === 'joined'">
+      <div v-if="joined.length === 0" class="card">暂无报名的活动</div>
+      <div v-for="a in joined" :key="a.id" class="card">
+        <router-link :to="'/activity/' + a.activities.id" style="font-weight:600">{{ a.activities.title }}</router-link>
+        <p style="font-size:13px;color:#666">{{ formatTime(a.activities.event_time) }} · {{ a.activities.location }}</p>
       </div>
     </div>
+
+    <div v-else>
+      <div v-if="created.length === 0" class="card">暂无发起的活动</div>
+      <div v-for="a in created" :key="a.id" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+          <div>
+            <router-link :to="'/activity/' + a.id" style="font-weight:600">{{ a.title }}</router-link>
+            <p style="font-size:13px;color:#666">{{ a.current_people }} / {{ a.max_people }} 人 · {{ formatTime(a.event_time) }}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0">
+            <button v-if="!isStarted(a.event_time)" @click="openEdit(a)" class="btn-outline" style="font-size:12px;padding:5px 12px">编辑</button>
+            <button v-if="!isStarted(a.event_time)" @click="cancelActivity(a)" class="btn-outline" style="font-size:12px;padding:5px 12px">取消活动</button>
+            <span v-else style="color:#999;font-size:12px">已开始，不可操作</span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">报名成员：</div>
+          <div v-if="memberMap[a.id]?.length" style="display:flex;flex-wrap:wrap;gap:8px">
+            <span v-for="m in memberMap[a.id]" :key="m.id" class="tag"
+                  style="background:#f1f3f5;color:#495057;display:inline-flex;align-items:center;gap:6px">
+              {{ m.profiles?.nickname || m.user_id?.slice(0,8) }}
+              <button @click="removeMember(a, m)" style="border:none;background:none;color:#e03131;cursor:pointer;font-size:12px;padding:0">×</button>
+            </span>
+          </div>
+          <div v-else style="font-size:12px;color:#999">暂无报名成员</div>
+        </div>
+      </div>
+    </div>
+
     <p v-if="message" class="error" style="margin-top:12px">{{ message }}</p>
 
     <!-- 编辑活动弹窗 -->
@@ -64,6 +72,12 @@ const memberMap = ref({})
 const message = ref('')
 const editing = ref(null)
 const editForm = ref({})
+const activeTab = ref('joined')
+
+const switchTab = (tab) => {
+  activeTab.value = tab
+  message.value = ''
+}
 
 onMounted(async () => {
   const { data: j } = await supabase.from('participants')

@@ -41,10 +41,45 @@ main { min-height: calc(100vh - 60px); }
 .form-group input, .form-group textarea, .form-group select {
   width: 100%; padding: 10px 12px; border: 1px solid #ddd;
   border-radius: 8px; font-size: 14px; font-family: inherit;
+  background: #fff !important; color: #2c2c2c;
+  -webkit-text-fill-color: #2c2c2c;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none; border-color: #e8590c;
+  box-shadow: 0 0 0 3px rgba(232,89,12,0.12);
+}
+.form-group input:-webkit-autofill,
+.form-group input:-webkit-autofill:hover,
+.form-group input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: #2c2c2c !important;
+}
+.form-group input:disabled { background: #f5f5f5 !important; color: #999; }
 .form-group textarea { min-height: 100px; resize: vertical; }
 .error { color: #e03131; font-size: 13px; margin-top: 4px; }
 .tag {
   display: inline-block; padding: 3px 10px; border-radius: 12px;
   font-size: 12px; font-weight: 600; background: #fff3e0; color: #e8590c;
+}
+.tabs { display: flex; gap: 8px; border-bottom: 2px solid #eee; margin-bottom: 16px; }
+.tab {
+  padding: 10px 18px; border: none; background: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: #868e96;
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+}
+.tab:hover { color: #e8590c; }
+.tab.active { color: #e8590c; border-bottom-color: #e8590c; }
+
+/* 手机端适配 */
+@media (max-width: 600px) {
+  .navbar { padding: 10px 4%; }
+  .logo { font-size: 17px; }
+  .nav-desktop-only { display: none; }
+  .nav-links { gap: 10px; font-size: 12px; }
+  .nav-links a { white-space: nowrap; }
+  .nav-avatar { width: 30px; height: 30px; font-size: 13px; }
+  .btn-primary, .btn-outline { padding: 6px 12px; font-size: 12px; }
+  .container { padding: 20px 14px; }
+  .page-title { font-size: 22px; }
 }

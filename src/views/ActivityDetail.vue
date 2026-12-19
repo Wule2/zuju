@@ -30,6 +30,31 @@
                   style="background:#f1f3f5;color:#495057">{{ m.profiles?.nickname || m.user_id?.slice(0,8) }}</span>
           </div>
         </div>
+
+        <!-- 活动留言区 -->
+        <div style="margin-top:28px;padding-top:20px;border-top:1px solid #eee">
+          <h3>活动留言（{{ messages.length }}条）</h3>
+          <div v-if="messages.length === 0" style="color:#999;font-size:13px;margin:12px 0">
+            还没有留言，来说点什么吧～
+          </div>
+          <div v-else style="margin-top:12px">
+            <div v-for="m in messages" :key="m.id" style="padding:10px 0;border-bottom:1px solid #f5f5f5">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-weight:600;font-size:13px;color:#e8590c">{{ m.nickname || '用户' }}</span>
+                <span style="font-size:11px;color:#aaa">{{ formatTime(m.created_at) }}</span>
+              </div>
+              <p style="margin-top:4px;font-size:14px;color:#444;white-space:pre-line">{{ m.content }}</p>
+            </div>
+          </div>
+          <div v-if="user && alreadyJoined" style="margin-top:16px">
+            <textarea v-model="newMessage" placeholder="输入留言，和一起参加活动的人交流..."
+                      maxlength="200" style="width:100%;min-height:70px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"></textarea>
+            <button @click="sendMessage" class="btn-primary" style="margin-top:8px;font-size:13px">发送留言</button>
+          </div>
+          <div v-else style="margin-top:12px;font-size:12px;color:#999">
+            {{ user ? '报名该活动后即可留言交流' : '登录后报名该活动即可留言交流' }}
+          </div>
+        </div>
       </div>
     </template>
   </div>
@@ -46,8 +71,11 @@ const loading = ref(true)
 const alreadyJoined = ref(false)
 const message = ref('')
 const members = ref([])
+const messages = ref([])
+const newMessage = ref('')
 const user = JSON.parse(localStorage.getItem('juju_user') || 'null')
 let channel = null
+let msgChannel = null
 
 const isFull = computed(() => activity.value && (activity.value.current_people || 0) >= activity.value.max_people)
 const isExpired = computed(() => activity.value && new Date(activity.value.signup_deadline) < new Date())
@@ -67,6 +95,11 @@ onMounted(async () => {
       .select('id').eq('activity_id', route.params.id).eq('user_id', user.id).single()
     alreadyJoined.value = !!joined
   }
+  // 加载留言
+  const { data: msgData } = await supabase.from('messages')
+    .select('*').eq('activity_id', route.params.id).order('created_at', { ascending: true })
+  messages.value = msgData || []
+
   // 实时订阅：人数变化自动刷新（技术亮点）
   channel = supabase.channel('activity-' + route.params.id)
     .on('postgres_changes', {
@@ -76,10 +109,21 @@ onMounted(async () => {
       activity.value = { ...activity.value, ...payload.new }
     })
     .subscribe()
+
+  // 实时订阅：新留言自动出现
+  msgChannel = supabase.channel('messages-' + route.params.id)
+    .on('postgres_changes', {
+      event: 'INSERT', schema: 'public', table: 'messages',
+      filter: 'activity_id=eq.' + route.params.id
+    }, (payload) => {
+      messages.value.push(payload.new)
+    })
+    .subscribe()
 })
 
 onUnmounted(() => {
   if (channel) supabase.removeChannel(channel)
+  if (msgChannel) supabase.removeChannel(msgChannel)
 })
 
 const join = async () => {
@@ -98,6 +142,19 @@ const cancelJoin = async () => {
   alreadyJoined.value = false
   members.value = members.value.filter(m => m.user_id !== user.id)
   message.value = '已取消报名'
+}
+
+const sendMessage = async () => {
+  const content = newMessage.value.trim()
+  if (!content) { message.value = '请输入留言内容'; return }
+  const { error } = await supabase.from('messages').insert({
+    activity_id: route.params.id,
+    user_id: user.id,
+    nickname: user.user_metadata?.nickname || user.email.split('@')[0],
+    content
+  })
+  if (error) { message.value = error.message; return }
+  newMessage.value = ''
 }
 
 const formatTime = (t) => t ? new Date(t).toLocaleString('zh-CN') : ''
