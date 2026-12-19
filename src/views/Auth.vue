@@ -11,6 +11,10 @@
         <input v-model="password" type="password" placeholder="8-25位，含字母数字" />
       </div>
       <div v-if="!isLogin" class="form-group">
+        <label>确认密码</label>
+        <input v-model="confirmPassword" type="password" placeholder="再次输入密码" />
+      </div>
+      <div v-if="!isLogin" class="form-group">
         <label>昵称</label>
         <input v-model="nickname" placeholder="2-16个字符" />
       </div>
@@ -36,6 +40,7 @@ const router = useRouter()
 const isLogin = ref(true)
 const email = ref('')
 const password = ref('')
+const confirmPassword = ref('')
 const nickname = ref('')
 const error = ref('')
 
@@ -51,6 +56,7 @@ const submit = async () => {
     router.push('/')
   } else {
     if (!nickname.value) { error.value = '请填写昵称'; return }
+    if (password.value !== confirmPassword.value) { error.value = '两次密码不一致'; return }
     const { error: err } = await supabase.auth.signUp({
       email: email.value, password: password.value,
       options: { data: { nickname: nickname.value } }
