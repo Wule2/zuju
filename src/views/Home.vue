@@ -1,10 +1,5 @@
 <template>
   <div class="container">
-    <div class="hero">
-      <h1>找到合拍的人，一起组个局</h1>
-      <p>运动、饭局、桌游、观影——发现身边有趣的活动</p>
-      <router-link to="/create" class="btn-primary" style="display:inline-block;margin-top:16px">发起活动</router-link>
-    </div>
     <h2 class="page-title">近期活动</h2>
     <div class="card" style="margin-bottom:16px">
       <input v-model="keyword" @input="searchActivities" type="text"
@@ -57,10 +52,6 @@ const formatTime = (t) => t ? new Date(t).toLocaleString('zh-CN', { month:'numer
 </script>
 
 <style scoped>
-.hero { background: linear-gradient(135deg, #e8590c, #f08c00); color: #fff;
-  border-radius: 18px; padding: 48px 40px; margin-bottom: 30px; }
-.hero h1 { font-size: 36px; margin-bottom: 10px; }
-.hero p { font-size: 16px; opacity: 0.9; }
 .activity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .activity-card { transition: transform 0.2s; display: block; }
 .activity-card:hover { transform: translateY(-3px); }
