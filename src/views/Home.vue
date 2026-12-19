@@ -6,6 +6,10 @@
       <router-link to="/create" class="btn-primary" style="display:inline-block;margin-top:16px">发起活动</router-link>
     </div>
     <h2 class="page-title">近期活动</h2>
+    <div class="card" style="margin-bottom:16px">
+      <input v-model="keyword" @input="searchActivities" type="text"
+             placeholder="搜索活动标题或描述..." style="width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px" />
+    </div>
     <div v-if="loading" class="card">加载中...</div>
     <div v-else-if="activities.length === 0" class="card">暂无活动，来发起第一个吧！</div>
     <div v-else class="activity-grid">
@@ -26,17 +30,28 @@ import { supabase } from '../supabase'
 
 const activities = ref([])
 const loading = ref(true)
+const keyword = ref('')
+let searchTimer = null
 
-onMounted(async () => {
-  const { data, error } = await supabase
-    .from('activities')
-    .select('*')
+const loadActivities = async (kw = '') => {
+  loading.value = true
+  let query = supabase.from('activities').select('*')
     .gte('event_time', new Date().toISOString())
-    .order('event_time', { ascending: true })
-    .limit(10)
+    .order('event_time', { ascending: true }).limit(10)
+  if (kw.trim()) {
+    query = query.or(`title.ilike.%${kw}%,description.ilike.%${kw}%`)
+  }
+  const { data, error } = await query
   if (!error) activities.value = data
   loading.value = false
-})
+}
+
+const searchActivities = () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => loadActivities(keyword.value), 300)
+}
+
+onMounted(() => loadActivities())
 
 const formatTime = (t) => t ? new Date(t).toLocaleString('zh-CN', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : ''
 </script>

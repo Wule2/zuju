@@ -43,6 +43,8 @@ const submit = async () => {
   const f = form.value
   if (f.title.length < 4 || f.title.length > 30) { error.value = '标题需 4-30 个字符'; return }
   if (!f.event_time || new Date(f.event_time) <= new Date()) { error.value = '活动时间须晚于当前时间'; return }
+  if (!f.signup_deadline) { error.value = '请填写报名截止时间'; return }
+  if (new Date(f.signup_deadline) >= new Date(f.event_time)) { error.value = '报名截止时间须早于活动时间'; return }
   if (f.max_people < 2 || f.max_people > 50) { error.value = '人数上限须 2-50'; return }
 
   submitting.value = true
