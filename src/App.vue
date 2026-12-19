@@ -11,7 +11,6 @@
             <img v-if="avatarUrl" :src="avatarUrl" alt="头像" />
             <span v-else>{{ avatarLetter }}</span>
           </router-link>
-          <button @click="logout" class="btn-outline">退出</button>
         </template>
         <template v-else>
           <router-link to="/auth" class="btn-primary">登录 / 注册</router-link>
@@ -26,10 +25,8 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { supabase } from './supabase'
 
-const router = useRouter()
 const user = ref(null)
 const avatarUrl = ref('')
 const avatarLetter = ref('?')
@@ -57,11 +54,4 @@ onMounted(() => {
     }
   })
 })
-
-const logout = async () => {
-  await supabase.auth.signOut()
-  localStorage.removeItem('juju_user')
-  user.value = null
-  router.push('/')
-}
 </script>

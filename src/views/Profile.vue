@@ -24,13 +24,18 @@
       <div class="form-group"><label>个人简介</label><textarea v-model="bio" maxlength="200"></textarea></div>
       <p v-if="message" :class="message.includes('成功') ? '' : 'error'">{{ message }}</p>
       <button @click="save" class="btn-primary" style="width:100%">保存</button>
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid #eee;text-align:center">
+        <button @click="logout" class="btn-outline" style="color:#e03131;border-color:#e03131">退出登录</button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { supabase } from '../supabase'
+const router = useRouter()
 const user = JSON.parse(localStorage.getItem('juju_user') || 'null')
 const email = ref(user?.email || '')
 const nickname = ref('')
@@ -87,4 +92,11 @@ const uploadAvatar = async (event) => {
 }
 
 const formatTime = (t) => t ? new Date(t).toLocaleString('zh-CN') : '未知'
+
+const logout = async () => {
+  if (!confirm('确定要退出登录吗？')) return
+  await supabase.auth.signOut()
+  localStorage.removeItem('juju_user')
+  router.push('/')
+}
 </script>
