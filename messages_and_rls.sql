@@ -1,8 +1,9 @@
 -- 留言功能 + 成员列表可见性修复（在 Supabase SQL Editor 执行）
+-- 本脚本可重复执行，不会产生“策略已存在”错误
 
 -- ========== 1. 修复报名成员列表可见性 ==========
--- 删除旧的"只能看自己报名"策略，改为"所有人都能看报名记录"
 DROP POLICY IF EXISTS "用户查看自己报名" ON participants;
+DROP POLICY IF EXISTS "所有人查看报名记录" ON participants;
 CREATE POLICY "所有人查看报名记录" ON participants FOR SELECT USING (TRUE);
 
 -- ========== 2. 留言表 ==========
@@ -14,7 +15,20 @@ CREATE TABLE IF NOT EXISTS messages (
   content TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-ALTER TABLE messages ALTER COLUMN created_at TYPE TIMESTAMPTZ USING created_at AT TIME ZONE 'UTC';
+
+-- 仅当旧列是无时区 TIMESTAMP 时才迁移，避免重复执行造成时区二次偏移
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'messages'
+      AND column_name = 'created_at'
+      AND data_type = 'timestamp without time zone'
+  ) THEN
+    ALTER TABLE messages ALTER COLUMN created_at TYPE TIMESTAMPTZ USING created_at AT TIME ZONE 'UTC';
+  END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_messages_activity ON messages(activity_id, created_at);
 
 -- ========== 3. 留言表 RLS ==========
@@ -33,7 +47,15 @@ CREATE POLICY "用户删除自己留言" ON messages FOR DELETE USING (auth.uid(
 -- ========== 4. 授权 ==========
 GRANT SELECT, INSERT, DELETE ON messages TO authenticated;
 
--- ========== 5. 启用留言表实时订阅 ==========
-ALTER PUBLICATION supabase_realtime ADD TABLE messages;
+-- ========== 5. 启用留言表实时订阅（避免重复添加报错） ==========
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'messages'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE messages;
+  END IF;
+END $$;
 
 SELECT '留言功能配置完成' AS result;
