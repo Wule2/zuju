@@ -7,14 +7,14 @@
         <select v-model="form.type">
           <option value="运动">运动</option><option value="饭局">饭局</option>
           <option value="桌游">桌游</option><option value="观影">观影</option>
-          <option value="学习">学习</option><option value="户外">户外</option>
+          <option value="学习">学习</option><option value="户外">户外</option><option value="旅行">旅行</option>
         </select>
       </div>
       <div class="form-group"><label>详细描述</label><textarea v-model="form.description" placeholder="介绍活动内容和注意事项"></textarea></div>
       <div class="form-group"><label>活动时间</label><input v-model="form.event_time" type="datetime-local" /></div>
-      <div class="form-group"><label>活动地点</label><input v-model="form.location" placeholder="具体集合地点" /></div>
-      <div class="form-group"><label>人数上限（2-50）</label><input v-model.number="form.max_people" type="number" min="2" max="50" /></div>
       <div class="form-group"><label>报名截止时间</label><input v-model="form.signup_deadline" type="datetime-local" /></div>
+      <div class="form-group"><label>活动地点</label><input v-model="form.location" placeholder="具体集合地点" /></div>
+      <div class="form-group"><label>人数上限（2-50）</label><input v-model="form.max_people" type="number" min="2" max="50" /></div>
       <p v-if="error" class="error">{{ error }}</p>
       <button @click="submit" class="btn-primary" style="width:100%" :disabled="submitting">
         {{ submitting ? '提交中，请稍候...' : '提交' }}

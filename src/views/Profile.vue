@@ -10,13 +10,13 @@
         </div>
         <div>
           <div style="font-size:18px;font-weight:600">{{ nickname || email.split('@')[0] }}</div>
-          <div style="font-size:13px;color:#999">注册时间：{{ formatTime(createdAt) }}</div>
+          <div style="font-size:13px;color:#999">注册时间：{{ formatDate(createdAt) }}</div>
         </div>
       </div>
-      <div class="form-group"><label>邮箱（不可修改）</label><input :value="email" disabled style="background:#f5f5f5" /></div>
+      <div class="form-group"><label>邮箱</label><input :value="email" disabled style="background:#f5f5f5" /></div>
       <div class="form-group"><label>昵称</label><input v-model="nickname" /></div>
       <div class="form-group">
-        <label>头像（从本地选择图片）</label>
+        <label>头像</label>
         <input type="file" accept="image/jpeg,image/png" @change="uploadAvatar" ref="fileInput"
                style="font-size:13px" />
         <p v-if="uploading" style="color:#e8590c;font-size:12px;margin-top:4px">上传中...</p>
@@ -92,7 +92,7 @@ const uploadAvatar = async (event) => {
   uploading.value = false
 }
 
-const formatTime = (t) => t ? new Date(t).toLocaleString('zh-CN') : '未知'
+const formatDate = (t) => t ? new Date(t).toLocaleDateString('zh-CN') : '未知'
 
 const logout = async () => {
   if (!confirm('确定要退出登录吗？')) return

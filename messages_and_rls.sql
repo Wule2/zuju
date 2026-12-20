@@ -12,8 +12,9 @@ CREATE TABLE IF NOT EXISTS messages (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   nickname TEXT DEFAULT '',
   content TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
+ALTER TABLE messages ALTER COLUMN created_at TYPE TIMESTAMPTZ USING created_at AT TIME ZONE 'UTC';
 CREATE INDEX IF NOT EXISTS idx_messages_activity ON messages(activity_id, created_at);
 
 -- ========== 3. 留言表 RLS ==========

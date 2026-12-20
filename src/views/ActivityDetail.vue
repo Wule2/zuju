@@ -23,11 +23,20 @@
           <button v-else @click="join" class="btn-primary">立即报名</button>
         </div>
         <p v-if="message" class="error" style="margin-top:10px">{{ message }}</p>
-        <div v-if="members.length > 0" style="margin-top:24px">
+        <div style="margin-top:24px">
           <h3>已报名成员（{{ members.length }}人）</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-            <span v-for="m in members" :key="m.id" class="tag"
-                  style="background:#f1f3f5;color:#495057">{{ m.profiles?.nickname || m.user_id?.slice(0,8) }}</span>
+          <div v-if="members.length === 0" style="color:#999;font-size:13px;margin-top:10px">暂无报名成员</div>
+          <div v-else style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+            <router-link v-for="m in members" :key="m.id" :to="'/user/' + m.user_id"
+                         style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;
+                                background:#f1f3f5;color:#495057;border-radius:16px;font-size:12px">
+              <span style="width:24px;height:24px;border-radius:50%;background:#e8590c;color:#fff;
+                           display:inline-flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0">
+                <img v-if="m.profiles?.avatar_url" :src="m.profiles.avatar_url" alt="头像" style="width:100%;height:100%;object-fit:cover" />
+                <span v-else>{{ (m.profiles?.nickname || m.user_id).charAt(0).toUpperCase() }}</span>
+              </span>
+              {{ m.profiles?.nickname || m.user_id?.slice(0,8) }}
+            </router-link>
           </div>
         </div>
 
@@ -47,9 +56,10 @@
             </div>
           </div>
           <div v-if="user && alreadyJoined" style="margin-top:16px">
-            <textarea v-model="newMessage" placeholder="输入留言，和一起参加活动的人交流..."
-                      maxlength="200" style="width:100%;min-height:70px;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit"></textarea>
-            <button @click="sendMessage" class="btn-primary" style="margin-top:8px;font-size:13px">发送留言</button>
+            <div class="form-group">
+              <textarea v-model="newMessage" placeholder="输入留言，和一起参加活动的人交流..." maxlength="200"></textarea>
+            </div>
+            <button @click="sendMessage" class="btn-primary" style="margin-top:2px;font-size:13px">发送留言</button>
           </div>
           <div v-else style="margin-top:12px;font-size:12px;color:#999">
             {{ user ? '报名该活动后即可留言交流' : '登录后报名该活动即可留言交流' }}
@@ -87,7 +97,7 @@ onMounted(async () => {
   activity.value = data
   loading.value = false
   const { data: memberData } = await supabase.from('participants')
-    .select('id, user_id, profiles(nickname)')
+    .select('id, user_id, profiles(nickname, avatar_url)')
     .eq('activity_id', route.params.id)
   members.value = memberData || []
   if (user) {

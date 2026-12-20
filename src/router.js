@@ -5,6 +5,7 @@ import ActivityDetail from './views/ActivityDetail.vue'
 import CreateActivity from './views/CreateActivity.vue'
 import MyActivities from './views/MyActivities.vue'
 import Profile from './views/Profile.vue'
+import UserProfile from './views/UserProfile.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -15,6 +16,7 @@ const router = createRouter({
     { path: '/create', name: 'CreateActivity', component: CreateActivity },
     { path: '/my', name: 'MyActivities', component: MyActivities },
     { path: '/profile', name: 'Profile', component: Profile },
+    { path: '/user/:userId', name: 'UserProfile', component: UserProfile },
   ],
 })
 

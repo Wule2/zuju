@@ -3,7 +3,7 @@
     <nav class="navbar">
       <router-link to="/" class="logo">组局平台</router-link>
       <div class="nav-links">
-        <router-link to="/" class="nav-desktop-only">发现活动</router-link>
+        <router-link to="/">发现活动</router-link>
         <template v-if="user">
           <router-link to="/create">发起活动</router-link>
           <router-link to="/my">我的活动</router-link>

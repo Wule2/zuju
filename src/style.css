@@ -75,8 +75,7 @@ main { min-height: calc(100vh - 60px); }
 @media (max-width: 600px) {
   .navbar { padding: 10px 4%; }
   .logo { font-size: 17px; }
-  .nav-desktop-only { display: none; }
-  .nav-links { gap: 10px; font-size: 12px; }
+  .nav-links { gap: 8px; font-size: 11px; }
   .nav-links a { white-space: nowrap; }
   .nav-avatar { width: 30px; height: 30px; font-size: 13px; }
   .btn-primary, .btn-outline { padding: 6px 12px; font-size: 12px; }
