@@ -97,9 +97,13 @@ onMounted(async () => {
   activity.value = data
   loading.value = false
   const { data: memberData } = await supabase.from('participants')
-    .select('id, user_id, profiles(nickname, avatar_url)')
-    .eq('activity_id', route.params.id)
-  members.value = memberData || []
+    .select('id, user_id').eq('activity_id', route.params.id)
+  const userIds = (memberData || []).map(m => m.user_id)
+  const { data: profileData } = userIds.length
+    ? await supabase.from('profiles').select('id, nickname, avatar_url').in('id', userIds)
+    : { data: [] }
+  const profileMap = Object.fromEntries((profileData || []).map(p => [p.id, p]))
+  members.value = (memberData || []).map(m => ({ ...m, profiles: profileMap[m.user_id] || null }))
   if (user) {
     const { data: joined } = await supabase.from('participants')
       .select('id').eq('activity_id', route.params.id).eq('user_id', user.id).single()
